@@ -1,5 +1,6 @@
+import {dashboard} from "./caja.js"
 import {setup,description} from "./pedido.js"
-import {applyCatalog,pizzas,groups,states,sizes,edge,money,summary,line} from './menu.js'
+import {amount,deliveryFee,applyCatalog,pizzas,groups,states,sizes,edge,money,summary,line} from './menu.js'
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'
 import {doc,getDoc,setDoc,getDocs,getFirestore,collection,addDoc,onSnapshot,query,where,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js'
@@ -33,7 +34,7 @@ $('#list').onclick=({target:t})=>{
 async function submit(fields){
  const sent=JSON.stringify(cart),uid=user.uid
  if(!navigator.onLine)throw Error('Sin conexión')
- const data={...fields,uid,items:sent,created:serverTimestamp(),status:states[0]}
+ const data={...fields,uid,orderTotal:summary(cart).total+(fields.home?deliveryFee:0),items:sent,created:serverTimestamp(),status:states[0]}
  const ref=await addDoc(orders,data)
  if(user?.uid!==uid)return
  if(JSON.stringify(cart)===sent){cart=[];save()}
@@ -44,7 +45,10 @@ async function submit(fields){
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(message(ref.id,data));$('#copy').textContent='Copiado'}catch{alert('Selecciona el resumen para copiarlo.')}}
 }
 const shop=setup({getCart:()=>cart,save,modal,submit,currentUser:()=>user,storageKey:()=>key,photo:p=>photos[(p.g===3?'bebidas':'pizzas')+'/'+p.photo]})
-function message(id,d){return ['Pedido #'+id.slice(-7),d.name,d.phone,d.address,summary(JSON.parse(d.items)).text,d.note].join('\n')}
+function message(id,d){
+ const v=amount(d),lines=JSON.parse(d.items).map(x=>line(x).text)
+ return ['Pedido #'+id.slice(-7),d.name,d.phone,d.address,...lines,'Productos '+money(v.subtotal),d.home==null?'':d.home?'Domicilio '+money(v.fee):'Recogida sin costo','Total '+money(v.total),d.note].filter(Boolean).join('\n')
+}
 function wa(id,d){return '<a class="red" target="_blank" rel="noopener" href="https://wa.me/573053325716?text='+encodeURIComponent(message(id,d))+'">Enviar por WhatsApp ↗</a>'}
 render()
 const app=initializeApp(await (await fetch('./config.json')).json()),auth=getAuth(app),orders=collection(getFirestore(app),'orders')
@@ -81,23 +85,9 @@ function route(){
  }
  $('#monitor').innerHTML='<div class="panel"><aside>El Niño Ángel<br>Sistema POS</aside><section><h2>'+(manage?'Pedidos en vivo':'Mis pedidos')+'</h2><div id="stats"></div><div class="cards"></div></section></div>'
  if(!user||manage&&!admin()){ $('#stats').textContent=user?'Acceso restringido.':'Ingresa con Google para continuar.';return }
- stop=onSnapshot(manage?orders:query(orders,where('uid','==',user.uid)),snap=>{
- const docs=snap.docs.sort((a,b)=>(b.data().created?.seconds||0)-(a.data().created?.seconds||0))
- function draw(){
- $('aside').innerHTML='<h3>'+(manage?'Sistema POS':'Mi cuenta')+'</h3>'+['Todos',...states].map((x,k)=>'<button class="'+(k===stage?'active':'')+'">'+x+' · '+docs.filter(r=>!k||r.data().status===x).length+'</button>').join('')+'<a href="?tienda">← Volver al menú</a>'
- document.querySelectorAll('aside button').forEach((b,k)=>b.onclick=()=>{stage=k;draw()})
- $('#monitor .cards').replaceChildren()
- docs.forEach(r=>{
- let d=r.data()
- if(stage&&d.status!==states[stage-1])return
- let card=document.createElement('article');$('.cards').append(card)
- try{card.innerHTML='<b>'+esc(d.status)+' · '+(d.created?.toDate().toLocaleString('es-CO')||'Ahora')+'</b><pre>'+esc(message(r.id,d))+'</pre>'+(manage?'':wa(r.id,d))}catch{card.textContent='Pedido inválido'}
- if(manage){let sel=document.createElement('select');states.forEach(x=>sel.add(new Option(x,x,false,x===d.status)));card.append(sel);sel.onchange=()=>updateDoc(r.ref,{status:sel.value}).catch(()=>alert('No se actualizó el estado'))}
- })
- if(!$('.cards').children.length)$('.cards').textContent='No hay pedidos en esta sección.'
- }
- draw()
- },()=>$('#stats').textContent='No fue posible cargar los pedidos.')
+ const saveOrder=(r,fields)=>updateDoc(r.ref,fields.paidTotal?{...fields,paidAt:serverTimestamp()}:fields)
+ const show=dashboard({manage,saveOrder,message,wa,modal})
+ stop=onSnapshot(manage?orders:query(orders,where('uid','==',user.uid)),show,()=>$('#stats').textContent='No fue posible cargar los pedidos.')
 }
 
 const google=$('#google'),statusText=$('[role=status]')

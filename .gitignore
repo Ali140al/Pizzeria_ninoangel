@@ -27,3 +27,5 @@
 !/tienda/assets/*/*.webp
 !/tienda/assets/*/*.png
 /tienda/assets/*/*/
+
+!/tienda/caja.js

@@ -1,4 +1,4 @@
-import {pizzas,money,edge,sizes,summary,line,slug} from './menu.js'
+import {deliveryFee,pizzas,money,edge,sizes,summary,line,slug} from './menu.js'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 // El primer grupo contiene los ingredientes principales y el segundo los opcionales.
@@ -49,7 +49,13 @@ export function setup({getCart,save,modal,submit,currentUser,storageKey,photo}){
  const dlg=$('dialog'),flow=$('#flow'),float=$('#floating')
  let sending=false,undo=null
  const go=hash=>{dlg.close();if(location.hash===hash)page();else location.hash=hash}
- const total=()=>money(summary(getCart()).total)
+ function homeDelivery(){
+ try{return JSON.parse(sessionStorage.getItem(draftKey()))?.method!=='Recoger en el local'}catch{return true}
+ }
+ function bill(home){
+ const subtotal=summary(getCart()).total,fee=home?deliveryFee:0
+ return '<p class="row">Productos <strong>'+money(subtotal)+'</strong></p><p class="row">'+(home?'Domicilio':'Recogida en el local')+' <strong>'+money(fee)+'</strong></p><h3 class="row">Total <span>'+money(subtotal+fee)+'</span></h3>'
+ }
  const draftKey=()=>storageKey()+'delivery'
  function picture(i){
  const src=photo(pizzas[i])
@@ -110,7 +116,7 @@ export function setup({getCart,save,modal,submit,currentUser,storageKey,photo}){
  const a=getCart()
  return '<small>01 &nbsp; / &nbsp; TU SELECCIÓN</small><h2>Tu pedido</h2>'+
  (undo?'<button id="undo">Deshacer eliminación</button>':'')+
- (a.length?'<div class="split"><div>'+list()+'<button id="empty">Vaciar carrito</button></div><aside class="bill"><h3>Resumen</h3><p class="row">Productos <strong>'+total()+'</strong></p><p>El domicilio se confirma por WhatsApp.</p><a href="#checkout" class="red wide">Finalizar pedido →</a>'+(mini?'<a href="#carrito" class="wide">Ver carrito</a>':'')+'</aside></div>':'<p>Tu carrito está vacío.</p>')+'<a class="wide" href="#menu">← Seguir comprando</a>'
+ (a.length?'<div class="split"><div>'+list()+'<button id="empty">Vaciar carrito</button></div><aside class="bill"><h3>Resumen</h3>'+bill(homeDelivery())+'<a href="#checkout" class="red wide">Finalizar pedido →</a>'+(mini?'<a href="#carrito" class="wide">Ver carrito</a>':'')+'</aside></div>':'<p>Tu carrito está vacío.</p>')+'<a class="wide" href="#menu">← Seguir comprando</a>'
  }
  function bind(root,refresh){
  root.querySelectorAll('a').forEach(b=>b.onclick=()=>dlg.close())
@@ -129,13 +135,15 @@ export function setup({getCart,save,modal,submit,currentUser,storageKey,photo}){
  }
  function drawer(){if(location.hash==="#carrito")return page();dlg.className='drawer';modal(basket(true));bind(dlg,drawer)}
  function checkout(){
- flow.innerHTML='<small>02 &nbsp; / &nbsp; FINALIZAR PEDIDO</small><h2>Datos de entrega</h2><div class="split"><form id="delivery"><label>Nombre completo<input name="name" autocomplete="name" required maxlength="80"></label><label>WhatsApp<input name="phone" type="tel" autocomplete="tel" required placeholder="300 123 4567"></label><label>Entrega<select name="method"><option>Domicilio</option><option>Recoger en el local</option></select></label><div id="destination"><label>Ciudad<input name="city" autocomplete="address-level2" maxlength="48"></label><label>Dirección y barrio<input name="address" autocomplete="street-address" maxlength="130"></label></div><label>Observaciones (opcional)<textarea name="note" maxlength="240" rows="3" placeholder="Punto de referencia o instrucciones"></textarea></label><a href="#carrito">← Editar carrito</a></form><aside class="bill"><h3>Tu pedido</h3>'+list(false)+'<h3 class="row">Total <span>'+total()+'</span></h3><p>El envío se acuerda aparte. Primero se registra el pedido y luego podrás enviar el resumen.</p><button form="delivery" id="send" class="red wide">Registrar y continuar a WhatsApp</button><p role="alert" id="error"></p></aside></div>'
+ flow.innerHTML='<small>02 &nbsp; / &nbsp; FINALIZAR PEDIDO</small><h2>Datos de entrega</h2><div class="split"><form id="delivery"><label>Nombre completo<input name="name" autocomplete="name" required maxlength="80"></label><label>WhatsApp<input name="phone" type="tel" autocomplete="tel" required placeholder="300 123 4567"></label><label>Entrega<select name="method"><option>Domicilio</option><option>Recoger en el local</option></select></label><div id="destination"><label>Ciudad<input name="city" autocomplete="address-level2" maxlength="48"></label><label>Dirección y barrio<input name="address" autocomplete="street-address" maxlength="130"></label></div><label>Observaciones (opcional)<textarea name="note" maxlength="240" rows="3" placeholder="Punto de referencia o instrucciones"></textarea></label><a href="#carrito">← Editar carrito</a></form><aside class="bill"><h3>Tu pedido</h3>'+list(false)+'<div id="breakdown" aria-live="polite"></div><p>Primero se registra el pedido y luego podrás enviar el resumen.</p><button form="delivery" id="send" class="red wide">Registrar y continuar a WhatsApp</button><p role="alert" id="error"></p></aside></div>'
  const f=$('#delivery'),fields=f.elements
  let data={name:currentUser().displayName||''}
  try{Object.assign(data,JSON.parse(sessionStorage.getItem(draftKey())||'{}'))}catch{}
+ if(!data.city)data.city='Sabanalarga'
  for(const el of f.querySelectorAll('[name]'))if(el.name in data)el.value=data[el.name]
  function remember(){
  const home=fields.method.selectedIndex===0
+ $('#breakdown').innerHTML=bill(home)
  $('#destination').hidden=!home
  fields.address.required=fields.city.required=home
  try{sessionStorage.setItem(draftKey(),JSON.stringify(Object.fromEntries(new FormData(f))))}catch{$('#error').textContent='El navegador bloqueó el guardado del borrador.'}
@@ -152,7 +160,7 @@ export function setup({getCart,save,modal,submit,currentUser,storageKey,photo}){
  if(!d.name.trim()||(home&&(!d.city.trim()||!d.address.trim())))return $('#error').textContent='Completa los datos de entrega.'
  sending=true;$('#send').disabled=true
  try{
- await submit({name:d.name.trim(),phone,address:home?d.address.trim()+', '+d.city.trim():d.method,note:d.note})
+ await submit({home,name:d.name.trim(),phone,address:home?d.address.trim()+', '+d.city.trim():d.method,note:d.note})
  undo=null;sessionStorage.removeItem(draftKey())
  }catch(e){if($('#error'))$('#error').textContent='No se pudo registrar. Conservamos tu pedido. '+(e.code||'')}
  finally{sending=false;if($('#send'))$('#send').disabled=false}
@@ -168,6 +176,6 @@ export function setup({getCart,save,modal,submit,currentUser,storageKey,photo}){
  float.onclick=drawer
  return {configure,page,refresh(){
  float.hidden=!getCart().length||['#admin','#pedidos','#checkout','#carrito'].includes(location.hash)
- if(!float.hidden)float.textContent='Ver pedido · '+getCart().reduce((a,b)=>a+b.q,0)+'   |   '+total()
+ if(!float.hidden)float.textContent='Ver pedido · '+getCart().reduce((a,b)=>a+b.q,0)+'   |   '+money(summary(getCart()).total+(homeDelivery()?deliveryFee:0))
  }}
 }

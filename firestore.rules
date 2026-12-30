@@ -16,10 +16,21 @@ service cloud.firestore {
   match /orders/{id}{
    allow read: if admin() || (request.auth!=null && resource.data.uid==request.auth.uid);
    allow create: if request.auth!=null && request.auth.token.firebase.sign_in_provider=='google.com' && valid(request.resource.data);
-   function valid(d){
-    return d.keys().hasOnly(['uid','name','phone','address','note','items','status','created']) && d.uid==request.auth.uid && d.created==request.time && d.status=='Recibido' && d.name is string && d.name.size()>0 && d.name.size()<=80 && d.phone.matches('[0-9]{10}') && d.address is string && d.address.size()<=180 && d.note is string && d.note.size()<=240 && d.items is string && d.items.size()<=6000;
+   function validPrice(d){
+    return !d.keys().hasAny(['home','orderTotal']) ||
+      (d.home is bool && d.orderTotal is int && d.orderTotal>0 && d.orderTotal<=1000000000 &&
+       ((d.home && d.address!='Recoger en el local') || (!d.home && d.address=='Recoger en el local')));
    }
-   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['Recibido','En preparación','Listo','En camino','Entregado','Cancelado'];
+   function markPaid(){
+    let d=request.resource.data;
+    return resource.data.status=='Entregado' && d.diff(resource.data).affectedKeys().hasOnly(['paidAt','paidTotal'])
+      && d.paidAt==request.time && d.paidTotal is int && d.paidTotal>0 && d.paidTotal<=1000000000
+      && (!('orderTotal' in resource.data) || d.paidTotal==resource.data.orderTotal);
+   }
+   function valid(d){
+    return d.keys().hasOnly(['uid','name','phone','address','note','items','status','created','home','orderTotal']) && validPrice(d) && d.uid==request.auth.uid && d.created==request.time && d.status=='Recibido' && d.name is string && d.name.size()>0 && d.name.size()<=80 && d.phone.matches('[0-9]{10}') && d.address is string && d.address.size()<=180 && d.note is string && d.note.size()<=240 && d.items is string && d.items.size()<=6000;
+   }
+   allow update: if admin() && !('paidAt' in resource.data) && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['Recibido','En preparación','Listo','En camino','Entregado','Cancelado']) || markPaid());
   }
  }
 }

@@ -24,3 +24,12 @@ export function summary(items){
  let lines=items.map(line),total=lines.reduce((a,b)=>a+b.cost,0)
  return {total,text:lines.map(l=>l.text).join('\n')+'\nTotal productos '+money(total)}
 }
+
+export const deliveryFee=3000
+export function amount(d){
+ const products=summary(JSON.parse(d.items))
+ const fee=d.home===true?deliveryFee:0
+ const total=d.paidTotal??d.orderTotal??(products.total+fee)
+ if(!Number.isSafeInteger(total)||total<=fee)throw Error('Total inválido')
+ return {fee,total,subtotal:total-fee,computed:products.total+fee}
+}

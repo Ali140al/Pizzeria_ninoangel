@@ -17,6 +17,6 @@ for(const folder of ['pizzas','bebidas']){
 const config=require('./tienda/config.json')
 const allowed=['apiKey','authDomain','projectId','appId']
 if(config.projectId!=='pizzeria-457f3'||Object.keys(config).some(k=>!allowed.includes(k)))throw Error('Revisar configuración de Firebase')
-for(const file of ['index.html','app.js','pedido.js','menu.js','style.css','assets/logo.png','pizza.jpg','config.json'])copy(file)
+for(const file of ['index.html','app.js','caja.js','pedido.js','menu.js','style.css','assets/logo.png','pizza.jpg','config.json'])copy(file)
 fs.writeFileSync('tienda/fotos.json',JSON.stringify(photos))
 copy('fotos.json')
