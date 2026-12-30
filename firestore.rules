@@ -2,6 +2,14 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function admin(){return request.auth!=null && request.auth.token.email_verified==true && request.auth.token.email=='almanzaliw14@gmail.com' && request.auth.token.firebase.sign_in_provider=='google.com';}
+  match /catalogo/{id}{
+   allow read: if request.auth!=null && request.auth.token.firebase.sign_in_provider=='google.com';
+   allow write: if admin();
+  }
+  match /usuarios/{uid}{
+   allow read: if admin() || (request.auth!=null && request.auth.uid==uid);
+   allow create,update: if request.auth!=null && request.auth.uid==uid && request.resource.data.keys().hasOnly(['lastLogin','name']) && request.resource.data.lastLogin==request.time && request.resource.data.name is string && request.resource.data.name.size()<=150;
+  }
   match /orders/{id}{
    allow read: if admin() || (request.auth!=null && resource.data.uid==request.auth.uid);
    allow create: if request.auth!=null && request.auth.token.firebase.sign_in_provider=='google.com' && valid(request.resource.data);

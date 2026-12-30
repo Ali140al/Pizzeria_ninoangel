@@ -1,9 +1,13 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pizzería El Niño Ángel</title><link rel="stylesheet" href="style.css">
-<header><a href="#" class="brand"><i></i>El Niño Ángel</a><nav><a href="#menu">Menú</a><a href="#pasos">Cómo pedir</a><a href="#favoritos">Favoritos</a></nav><button id="account">Ingresar</button><button id="bag" class="red">Mi pedido · 0</button></header>
+<!doctype html><html data-locked lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pizzería El Niño Ángel</title><link rel="stylesheet" href="style.css">
+<body><section id="access">
+<div class="login"><img src="assets/logo.png" alt="" width="176"><small>DESDE 2008</small>
+<h1>Pizzería<br>El Niño Ángel</h1><p role="status">Comprobando tu sesión…</p>
+<button hidden id="google"><b>G</b> Continuar con Google</button>
+</div></section><header><a href="#" class="brand"><i></i>El Niño Ángel</a><nav><a href="#menu">Menú</a><a href="#pasos">Cómo pedir</a><a href="#favoritos">Favoritos</a></nav><button id="account">Ingresar</button><button id="bag" class="red">Mi pedido · 0</button></header>
 <main>
 <section class="hero"><small>PIZZERÍA EL NIÑO ÁNGEL &nbsp; / &nbsp; DESDE 2008</small><h1>¡Pizza a<br><em>tu gusto!</em></h1><a class="red" href="#menu">Ver menú &nbsp; ↓</a> <a class="outline" href="https://wa.me/573053325716">WhatsApp ↗</a></section>
-<section id="menu"><div class="row"><h2>Nuestras pizzas</h2><input type="search" id="search" placeholder="Buscar sabor o ingrediente" aria-label="Buscar pizza"></div><div id="filters"></div><div id="list"></div></section>
-<section id="pasos"><h2>Cómo pedir</h2>Elige tu pizza y tamaño → Ingresa con Google → Registra el pedido y envía el resumen por WhatsApp. Confirma el costo del domicilio con la pizzería.</section>
+<section id="menu"><div class="row"><h2>Nuestro menú</h2><input type="search" id="search" placeholder="Buscar sabor o ingrediente" aria-label="Buscar pizza"></div><div id="filters"></div><div id="list"></div></section>
+<section id="pasos"><h2>Cómo pedir</h2>Elige tu pizza y tamaño → Registra el pedido y envía el resumen por WhatsApp. Confirma el costo del domicilio con la pizzería.</section>
 </main><footer><a href="#favoritos">♡ Favoritos</a> · <a href="#admin">Administración</a> · +57 305 332 5716</footer>
 <dialog><button id="close" aria-label="Cerrar">×</button><div id="body"></div></dialog>
-<script type="module" src="app.js"></script></html>
+<script type="module">import('./app.js').catch(()=>{document.querySelector('[role=status]').textContent='No se pudo conectar. Revisa tu conexión.';let b=document.querySelector('#google');b.hidden=false;b.textContent='Reintentar';b.onclick=()=>location.reload()})</script></body></html>

@@ -1,0 +1,28 @@
+Piña  →  pina.jpg
+Bocadillo  →  bocadillo.jpg
+Jamón  →  jamon.jpg
+Salami  →  salami.jpg
+Peperoni  →  peperoni.jpg
+Champiñón  →  champinon.jpg
+Pollo  →  pollo.jpg
+Hawaiana  →  hawaiana.jpg
+Vegetariana  →  vegetariana.jpg
+Tocineta  →  tocineta.jpg
+Chorizo  →  chorizo.jpg
+Hawaiana con pollo  →  hawaiana-con-pollo.jpg
+Salami, peperoni y chorizo  →  salami-peperoni-y-chorizo.jpg
+Jamón con pollo  →  jamon-con-pollo.jpg
+Pollo con champiñón  →  pollo-con-champinon.jpg
+Jamón, salami y peperoni  →  jamon-salami-y-peperoni.jpg
+Vegetariana con pollo  →  vegetariana-con-pollo.jpg
+Chorizo, pollo y piña  →  chorizo-pollo-y-pina.jpg
+Chorizo, pollo y pimentón  →  chorizo-pollo-y-pimenton.jpg
+Pollo, tocineta y champiñón  →  pollo-tocineta-y-champinon.jpg
+Pizza perro  →  pizza-perro.jpg
+Especial Niño Ángel  →  especial-nino-angel.jpg
+Campesina  →  campesina.jpg
+Primavera  →  primavera.jpg
+Caprichosa  →  caprichosa.jpg
+Paisa  →  paisa.jpg
+5 carnes  →  5-carnes.jpg
+También se admite .webp, .png o .jpeg. Usa minúsculas.

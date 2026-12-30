@@ -1,0 +1,1 @@
+Usa el campo photo de la bebida como nombre en minúsculas. Ejemplo: agua-600-ml.jpg. También .webp, .png o .jpeg.

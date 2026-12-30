@@ -1,2 +1,3 @@
 [build]
+  command = "node fotos.cjs"
   publish = "tienda"
