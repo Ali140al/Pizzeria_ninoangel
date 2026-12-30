@@ -16,7 +16,7 @@ function render(){
  $('#filters').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{filter=j;render()})
  const clean=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  $('#list').innerHTML=pizzas.map(({name,desc,g},i)=>{
- if(!pizzas[i].active)return "";if((filter===5?!fav.includes(i):filter&&filter!==g+1)||!clean(name+' '+desc).includes(clean($('#search').value)))return ''
+ if(!pizzas[i].active)return "";if((filter===5?!fav.includes(i):filter&&filter!==g+1)||!clean(name+' '+description(pizzas[i])).includes(clean($('#search').value)))return ''
  return '<article><img hidden class="food" data-photo="'+i+'" alt=""><div class="row"><small>'+groups[g].toUpperCase()+'</small><button aria-label="Favorito '+esc(name).replaceAll(String.fromCharCode(34),'&quot;')+'" class="heart" data-f="'+i+'">'+(fav.includes(i)?'♥':'♡')+'</button></div><h3>'+esc(name)+'</h3><p>'+esc(description(pizzas[i]))+'</p><div class="row">Desde '+money(line({i,s:0,e:false,q:1}).cost)+'<button class="red" data-i="'+i+'">Ver y elegir</button></div></article>'
  }).join('')||'<p>No hay productos en esta selección.</p>'
  document.querySelectorAll('[data-photo]').forEach(img=>{

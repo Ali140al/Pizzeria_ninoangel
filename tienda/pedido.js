@@ -1,11 +1,49 @@
-import {pizzas,money,edge,sizes,summary,line} from './menu.js'
+import {pizzas,money,edge,sizes,summary,line,slug} from './menu.js'
 const $=s=>document.querySelector(s)
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+// El primer grupo contiene los ingredientes principales y el segundo los opcionales.
+const recipes={
+ 'pina':[['piña'],[]],
+ 'bocadillo':[['bocadillo'],[]],
+ 'jamon':[['jamón'],[]],
+ 'salami':[['salami'],[]],
+ 'peperoni':[['peperoni'],[]],
+ 'champinon':[['champiñón'],[]],
+ 'pollo':[['pollo'],[]],
+ 'tocineta':[['tocineta'],[]],
+ 'chorizo':[['chorizo'],[]],
+ 'salami-peperoni-y-chorizo':[['salami','peperoni','chorizo'],[]],
+ 'jamon-con-pollo':[['jamón','pollo'],[]],
+ 'pollo-con-champinon':[['pollo','champiñón'],[]],
+ 'jamon-salami-y-peperoni':[['jamón','salami','peperoni'],[]],
+ 'chorizo-pollo-y-pina':[['chorizo','pollo'],['piña']],
+ 'chorizo-pollo-y-pimenton':[['chorizo','pollo'],['pimentón']],
+ 'pollo-tocineta-y-champinon':[['pollo','tocineta','champiñón'],[]],
+ 'pizza-perro':[['jamón','pollo'],['cebolla','salsa de piña','salsa tártara','papa ripio']],
+ 'especial-nino-angel':[['jamón','salami','peperoni','pollo','tocineta','chorizo'],['cebolla','champiñón','pimentón']],
+ 'campesina':[['jamón','pollo'],['cebolla salteada','pimentón','champiñones','ajo']],
+ 'primavera':[['peperoni','pollo'],['cebolla','pimentón','maíz','orégano','tomate','ajo']],
+ 'caprichosa':[['jamón','peperoni','pollo','tocineta','chorizo'],['cebolla','champiñón','pimentón','piña']],
+ 'paisa':[['chorizo','tocineta'],['cebolla','maíz']],
+ '5-carnes':[['jamón','salami','peperoni','pollo','chorizo'],[]]
+}
+const base=[]
+const pendingRecipes={
+ 'hawaiana':'Hawaiana de la casa. Consulta los ingredientes con la pizzería.',
+ 'vegetariana':'Selección de vegetales. Consulta la mezcla con la pizzería.',
+ 'hawaiana-con-pollo':'Hawaiana de la casa con pollo. Consulta los demás ingredientes con la pizzería.',
+ 'vegetariana-con-pollo':'Selección de vegetales con pollo. Consulta la mezcla con la pizzería.'
+}
+const spanishList=new Intl.ListFormat('es',{type:'conjunction'})
 export function description(p){
- if(p.desc)return p.desc
- if(p.g===3)return p.name
- if(p.g===1)return 'Pizza combinada de '+p.name.toLowerCase()+'.'
- return 'Pizza tradicional '+(['Hawaiana','Vegetariana'].includes(p.name)?'':'de ')+p.name.toLowerCase()+'.'
+ if(p.g===3)return p.desc||p.name
+ const recipe=recipes[slug(p.name)]
+ if(!recipe)return p.desc||pendingRecipes[slug(p.name)]||p.name
+ const text=spanishList.format([...base,...recipe.flat()])
+ return (recipe.flat().length===1&&!base.length?'Ingrediente principal: '+text:text.charAt(0).toUpperCase()+text.slice(1))+'.'
+}
+export function removable(p){
+ return p.g===3?[]:recipes[slug(p.name)]?.[1]||[]
 }
 export function setup({getCart,save,modal,submit,currentUser,storageKey,photo}){
  const dlg=$('dialog'),flow=$('#flow'),float=$('#floating')
@@ -25,14 +63,13 @@ export function setup({getCart,save,modal,submit,currentUser,storageKey,photo}){
  dlg.className='detail'
  modal(picture(i)+'<h2>'+esc(p.name)+'</h2><p>'+esc(description(p))+'</p>'+
  '<form id="custom">'+(drink?'':'<label>Tamaño<select id="size">'+sizes.map((s,j)=>'<option value="'+j+'">'+s+' · '+money(p.prices[j])+'</option>').join('')+'</select></label><label class="check"><input type="checkbox" id="edge"> Borde de queso <b id="extra"></b></label>')+
- '<label>Personaliza tu '+(drink?'bebida':'pizza')+'<input maxlength="140" id="changes" placeholder="'+(drink?'Ej. Sin hielo':'Ej. Sin cebolla, sin pimentón')+'"></label>'+
+ '<label>Observaciones<input maxlength="140" id="changes" placeholder="'+(drink?'Ej. Sin hielo':'Ej. Cortar en porciones pequeñas')+'"></label>'+
  '<div id="omit"></div><label>Cantidad<input id="units" type="number" min="1" max="50" required></label><button class="red wide"></button></form>')
  const form=$('#custom'),notes=$('#changes')
  notes.value=v.n||'';$('#units').value=v.q
  if(!drink){
  $('#size').value=v.s;$('#edge').checked=v.e
- const ingredients=(p.desc||p.name).toLowerCase().split(/, | y | con /)
- for(const name of ingredients.filter(n=>!['vegetariana','hawaiana'].includes(n))){
+ for(const name of removable(p)){
  const b=document.createElement('button');b.type='button';b.textContent='Sin '+name
  b.onclick=()=>{
  let a=notes.value.split(',').map(x=>x.trim()).filter(Boolean)
