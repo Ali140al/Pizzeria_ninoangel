@@ -1,11 +1,6 @@
 {
-  "projectId": "pizzeria-457f3",
-  "appId": "1:65016836798:web:0a475e6afc73adc644a4ef",
-  "storageBucket": "pizzeria-457f3.firebasestorage.app",
   "apiKey": "AIzaSyCNLXd06cg-4ehvQD2xMxgw4ZaESK75vcI",
   "authDomain": "pizzeria-457f3.firebaseapp.com",
-  "messagingSenderId": "65016836798",
-  "measurementId": "G-NRZE53JSE3",
-  "projectNumber": "65016836798",
-  "version": "2"
+  "projectId": "pizzeria-457f3",
+  "appId": "1:65016836798:web:0a475e6afc73adc644a4ef"
 }

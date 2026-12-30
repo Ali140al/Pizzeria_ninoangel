@@ -14,13 +14,13 @@ export function applyCatalog(docs){
  pizzas[x.i]=x
  }
 }
-export function line({i,s,e,q}){
- if(![i,s,q].every(Number.isInteger)||!pizzas[i]||!sizes[s]||typeof e!=='boolean'||q<1||q>50)throw Error('Cantidad o producto inválido')
+export function line({i,s,e,q,n=""}){
+ if(typeof n!=='string'||n.length>140||/[\r\n]/.test(n))throw Error('Personalización inválida');if(![i,s,q].every(Number.isInteger)||!pizzas[i]||!sizes[s]||typeof e!=='boolean'||q<1||q>50)throw Error('Cantidad o producto inválido')
  let {name,g,prices}=pizzas[i]; if(g===3&&(s||e))throw Error("Bebida inválida"); let cost=q*(prices[s]+(e?edge[s]:0))
- return {cost,text:q+' × '+name+(g===3?'':' · '+sizes[s])+(e?' + borde de queso':'')+' · '+money(cost)}
+ return {cost,text:q+' × '+name+(g===3?'':' · '+sizes[s])+(e?' + borde de queso':'')+(n?' ('+n+')':'')+' · '+money(cost)}
 }
 export function summary(items){
  if(!Array.isArray(items)||!items.length||items.length>100)throw Error('Revisa el carrito')
  let lines=items.map(line),total=lines.reduce((a,b)=>a+b.cost,0)
- return {total,text:lines.map(l=>l.text).join('\n')+'\nTotal pizzas '+money(total)}
+ return {total,text:lines.map(l=>l.text).join('\n')+'\nTotal productos '+money(total)}
 }
