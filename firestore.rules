@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin(){return request.auth!=null && request.auth.token.email_verified==true && request.auth.token.email=='almanzaliw14@gmail.com' && request.auth.token.firebase.sign_in_provider=='google.com';}
+  match /orders/{id}{
+   allow read: if admin() || (request.auth!=null && resource.data.uid==request.auth.uid);
+   allow create: if request.auth!=null && request.auth.token.firebase.sign_in_provider=='google.com' && valid(request.resource.data);
+   function valid(d){
+    return d.keys().hasOnly(['uid','name','phone','address','note','items','status','created']) && d.uid==request.auth.uid && d.created==request.time && d.status=='Recibido' && d.name is string && d.name.size()>0 && d.name.size()<=80 && d.phone.matches('[0-9]{10}') && d.address is string && d.address.size()<=180 && d.note is string && d.note.size()<=240 && d.items is string && d.items.size()<=6000;
+   }
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['Recibido','En preparación','Listo','En camino','Entregado','Cancelado'];
+  }
+ }
+}

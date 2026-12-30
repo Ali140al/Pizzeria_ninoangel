@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.firebase/
+public/
+server.js
+package*.json
+.env*
